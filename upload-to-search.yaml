@@ -1,14 +1,30 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Transform: 'AWS::Serverless-2016-10-31'
-Description: An AWS Serverless Specification template describing your function.
+Transform: AWS::Serverless-2016-10-31
+Description: Upload intermediary .txt files to OpenSearch (same-account Lambda role from Terraform).
+Parameters:
+  LambdaExecutionRoleArn:
+    Type: String
+    Description: Terraform output lambda_role_arn
+    Default: arn:aws:iam::806364133030:role/search-engine-lambda-role
+  OpenSearchEndpoint:
+    Type: String
+    Description: Terraform output opensearch_domain_endpoint (hostname only, no https://)
+    Default: search-search-engine-domain-y7f2lkl6ec6ycml3zce4ihpl6q.us-east-1.es.amazonaws.com
+  OpenSearchIndex:
+    Type: String
+    Default: mygoogle
 Resources:
   uploadtosearch:
-    Type: 'AWS::Serverless::Function'
+    Type: AWS::Serverless::Function
     Properties:
       Handler: lambda_function.handler
-      Runtime: python3.9
+      Runtime: python3.10
       CodeUri: .
-      Description: ''
       MemorySize: 512
       Timeout: 900
-      Role: 'arn:aws:iam::844028273225:role/lambda_s3'
+      Role: !Ref LambdaExecutionRoleArn
+      Environment:
+        Variables:
+          OPENSEARCH_HOST: !Sub 'https://${OpenSearchEndpoint}'
+          OPENSEARCH_INDEX: !Ref OpenSearchIndex
+          OPENSEARCH_REGION: us-east-1
